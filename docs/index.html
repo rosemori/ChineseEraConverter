@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="中国古代年号、帝王在位纪年与公元日期双向换算，支持月日、闰月、干支日、朔望晦和儒略历。">
+  <title>中国历史纪年换算 Chinese Era Converter</title>
+  <style>
+    :root { color-scheme:light; --ink:#28231f; --muted:#766d63; --paper:#f5f0e6; --card:#fffdf7; --red:#9e3f2f; --line:#d9cdbb; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.6 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif; }
+    main { width:min(960px,calc(100% - 32px)); margin:7vh auto; }
+    header { margin-bottom:30px; }
+    h1 { margin:0 0 6px; font-family:ui-serif,"Songti SC",serif; font-size:clamp(30px,5vw,50px); font-weight:650; }
+    header p,.hint,footer { color:var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+    section { padding:24px; border:1px solid var(--line); border-radius:14px; background:var(--card); box-shadow:0 8px 26px #594a3420; }
+    h2 { margin:0 0 14px; font-size:19px; }
+    form { display:flex; gap:8px; }
+    input { min-width:0; flex:1; }
+    input,select { padding:12px 13px; border:1px solid var(--line); border-radius:8px; background:white; font:inherit; }
+    input:focus,select:focus { outline:2px solid #9e3f2f44; border-color:var(--red); }
+    button { padding:0 17px; border:0; border-radius:8px; color:white; background:var(--red); font:inherit; cursor:pointer; }
+    button:hover { filter:brightness(.92); }
+    button:disabled { opacity:.55; cursor:wait; }
+    .result { min-height:52px; margin-top:16px; }
+    .answer { margin:0 0 10px; padding:12px 14px; border-left:3px solid var(--red); background:#f8f1e8; }
+    .answer strong { display:block; font-size:21px; }
+    .meta { display:block; margin-top:5px; color:var(--muted); font-size:13px; }
+    .tag { display:inline-block; margin-right:7px; padding:1px 7px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
+    .error { color:#902c24; }
+    footer { margin-top:22px; font-size:14px; }
+    @media (max-width:480px) { form { flex-direction:column; } button { min-height:46px; } select { width:100%; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>中国历史纪年换算</h1>
+    <p>Chinese Era Converter · 年号、帝王在位纪年与公元日期双向查询</p>
+  </header>
+  <div class="grid">
+    <section>
+      <h2>中国历史纪年 → 公元</h2>
+      <form id="era-form"><input id="era" value="秦昭王四十八年" aria-label="中国历史纪年"><button disabled>换算</button></form>
+      <p><select id="era-calendar" aria-label="输出西历"><option value="gregorian">推算格里高利历</option><option value="julian">推算儒略历</option></select></p>
+      <p class="hint">例如：金大定二十三年八月十五日、康熙五十三年八月壬申日；支持闰月、朔、望、晦。</p>
+      <div class="result" id="era-result" aria-live="polite">正在载入历表…</div>
+    </section>
+    <section>
+      <h2>公元 → 中国历史纪年</h2>
+      <form id="year-form"><input id="year" value="前259年" aria-label="公元年份或日期"><button disabled>查询</button></form>
+      <p><select id="year-calendar" aria-label="输入西历"><option value="gregorian">输入为推算格里高利历</option><option value="julian">输入为推算儒略历</option></select></p>
+      <p class="hint">支持：前259年、前221年11月15日、1183-09-10；完整日期会列出当日各并立政权纪年。</p>
+      <div class="result" id="year-result" aria-live="polite"></div>
+    </section>
+  </div>
+  <footer>月日历表覆盖秦代至清末；更早时期仍换算年份，并提示“月、日无可靠数据”。“望”按传统十五日解释，不代表天文满月时刻。月份数据据法鼓佛教学院 DDBC Time Authority Database（CC BY-SA 3.0）。</footer>
+</main>
+<script src="converter.js" defer></script>
+</body>
+</html>

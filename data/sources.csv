@@ -1,0 +1,9 @@
+id,title,url,scope,license_note
+moe_era_index,教育部《重编国语辞典修订本》中国历代年号索引表,https://dict.revised.moe.edu.tw/appendix.jsp?ID=23&ver=4,本MVP年号公元起讫年的核对来源,请按来源网站条款使用
+ddbc_time_2012_02,法鼓佛教学院中国历数据库 2012-02,https://authority.dila.edu.tw/downloads/authority_time_chinese.2012-02.zip,924条年号与帝王纪年分段记录及其标准月份JDN,CC BY-SA 3.0 Unported
+opencc_tscharacters,OpenCC TSCharacters,https://github.com/BYVoid/OpenCC/blob/master/data/dictionary/TSCharacters.txt,繁体名称的简体规范化映射,Apache-2.0
+xszz_chronology,《夏商周断代工程报告》及其拟年长历表,https://book.sciencereading.cn/shop/book/Booksimple/show.do?id=BE074EF533E8D2705E053010B0A0A412D000,商代年代框架及西周拟定年代；公元前841年以前应视为研究方案而非无争议定论,请按来源网站条款使用
+moe_emperor_table,教育部《重编国语辞典修订本》中国历代帝王年表,https://dict.revised.moe.edu.tw/appendix.jsp?ID=2&ver=0,东周至秦始皇帝的帝王公元起讫年,请按来源网站条款使用
+roc_year_numbering,中华民国与公元年次对照,https://www.ca.ntpc.gov.tw/home.jsp?id=1c2ce21525d79088,民国元年为公元1912年及后续线性换算,政府开放资料；请按来源页面条款使用
+samr_chinese_calendar,国家标准草案《日期和时间 日历体系代码 第2部分：中国》,https://std.samr.gov.cn/dcpspTools/gbPlan/download?path=%2Fzxd%2F2022003791%2F20_%E6%A0%87%E5%87%86%E8%B5%B7%E8%8D%89%2F20_WD_2022003791_%E6%97%A5%E6%9C%9F%E5%92%8C%E6%97%B6%E9%97%B4+%E6%97%A5%E5%8E%86%E4%BD%93%E7%B3%BB%E4%BB%A3%E7%A0%81+%E7%AC%AC2%E9%83%A8%E5%88%86%EF%BC%9A%E4%B8%AD%E5%9B%BD.pdf,中国历史朝代王公与公元纪年对照；秦昭襄王元年为公元前306年,国家标准草案；请按来源页面条款使用
+ctext_shiji_tables,中国哲学书电子化计划《史记·十二诸侯年表》《六国年表》,https://ctext.org/shiji/biao/zhs,公元前841年至秦末的诸侯国逐年纪年表；本项目导入至公元前221年,原典为公版；电子文本请按来源网站条款使用

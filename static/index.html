@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>中国历史纪年 ↔ 公元纪年</title>
+  <style>
+    :root { color-scheme: light; --ink:#28231f; --muted:#766d63; --paper:#f5f0e6; --card:#fffdf7; --red:#9e3f2f; --line:#d9cdbb; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.6 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif; }
+    main { width:min(900px,calc(100% - 32px)); margin:8vh auto; }
+    header { margin-bottom:30px; }
+    h1 { margin:0 0 6px; font-family:ui-serif,"Songti SC",serif; font-size:clamp(30px,5vw,52px); font-weight:650; }
+    header p,.hint { color:var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:18px; }
+    section { padding:24px; border:1px solid var(--line); border-radius:14px; background:var(--card); box-shadow:0 8px 26px #594a3420; }
+    h2 { margin:0 0 14px; font-size:19px; }
+    form { display:flex; gap:8px; }
+    input { min-width:0; flex:1; }
+    input,select { padding:12px 13px; border:1px solid var(--line); border-radius:8px; background:white; font:inherit; }
+    input:focus,select:focus { outline:2px solid #9e3f2f44; border-color:var(--red); }
+    button { padding:0 17px; border:0; border-radius:8px; color:white; background:var(--red); font:inherit; cursor:pointer; }
+    button:hover { filter:brightness(.92); }
+    .result { min-height:52px; margin-top:16px; }
+    .answer { margin:0 0 10px; padding:12px 14px; border-left:3px solid var(--red); background:#f8f1e8; }
+    .answer strong { display:block; font-size:21px; }
+    .meta { display:block; margin-top:5px; color:var(--muted); font-size:13px; }
+    .tag { display:inline-block; margin-right:7px; padding:1px 7px; border:1px solid var(--line); border-radius:999px; background:var(--card); }
+    .error { color:#902c24; }
+    footer { margin-top:22px; color:var(--muted); font-size:14px; }
+    code { font-family:ui-monospace,monospace; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>中国历史纪年 ↔ 公元纪年</h1>
+    <p>同时处理正式年号、无年号时期的君主在位纪年，以及早期年代框架；反向查询会列出同年的并立政权。</p>
+  </header>
+  <div class="grid">
+    <section>
+      <h2>中国历史纪年 → 公元</h2>
+      <form id="era-form"><input id="era" value="秦昭王四十八年" aria-label="中国历史纪年"><button>换算</button></form>
+      <p><select id="era-calendar" aria-label="输出西历"><option value="gregorian">推算格里高利历</option><option value="julian">推算儒略历</option></select></p>
+      <p class="hint">支持初一至三十、闰月、干支日以及朔、望、晦。例如：康熙五十三年八月壬申日。</p>
+      <div class="result" id="era-result" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>公元 → 中国历史纪年</h2>
+      <form id="year-form"><input id="year" value="前259年" aria-label="公元年份或日期"><button>查询</button></form>
+      <p><select id="year-calendar" aria-label="输入西历"><option value="gregorian">输入为推算格里高利历</option><option value="julian">输入为推算儒略历</option></select></p>
+      <p class="hint">支持年份或完整日期：前259年、前221年11月15日、1183-09-10。</p>
+      <div class="result" id="year-result" aria-live="polite"></div>
+    </section>
+  </div>
+  <footer>月日历表覆盖秦代至清末；更早时期仍换算年份，并明确提示“月、日无可靠数据”。“望”按传统月序解释为十五日；所有精确日期均显示干支日，并同时列出推算格里高利历与推算儒略历。</footer>
+</main>
+<script>
+  const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function render(target, data) {
+    if (data.status === 'error') return target.innerHTML = `<p class="error">${esc(data.message)}</p>`;
+    if (!data.matches.length) return target.innerHTML = '<p>当前数据集中没有对应记录。</p>';
+    target.innerHTML = data.matches.map(m => {
+      const exact = m.precision === 'day';
+      const chinese = exact ? `${m.display_label}${m.month_label}${m.day_label}` : m.display_label;
+      const terms = exact && m.traditional_day_terms.length ? ` · ${m.traditional_day_terms.join('、')}` : '';
+      const dates = exact ? `${m.gregorian_date_label}（推算格里高利历） · ${m.julian_date_label}（推算儒略历）` : '';
+      return `<p class="answer"><strong>${esc(exact ? m.western_date_label : m.western_year_label)}</strong>${esc(chinese)}${exact ? `<span class="meta"><span class="tag">${esc(m.day_ganzhi)}日</span>${esc(terms)}</span><span class="meta">${esc(dates)}</span>` : ''}<span class="meta"><span class="tag">${esc(m.certainty_label)}</span>${m.notes ? esc(m.notes) : ''}</span></p>`;
+    }).join('');
+    if (data.precision_note) target.insertAdjacentHTML('afterbegin',`<p>${esc(data.precision_note)}</p>`);
+    if (data.status === 'ambiguous') target.insertAdjacentHTML('afterbegin','<p>存在多个候选，请加入政权或帝王名消歧：</p>');
+  }
+  async function query(path, target) {
+    target.textContent = '查询中…';
+    try { const response = await fetch(path); render(target, await response.json()); }
+    catch { target.innerHTML = '<p class="error">无法连接本地服务。</p>'; }
+  }
+  document.querySelector('#era-form').addEventListener('submit', e => { e.preventDefault(); query(`/api/convert?q=${encodeURIComponent(document.querySelector('#era').value)}&calendar=${document.querySelector('#era-calendar').value}`, document.querySelector('#era-result')); });
+  document.querySelector('#year-form').addEventListener('submit', e => { e.preventDefault(); query(`/api/reverse?date=${encodeURIComponent(document.querySelector('#year').value)}&calendar=${document.querySelector('#year-calendar').value}`, document.querySelector('#year-result')); });
+</script>
+</body>
+</html>
