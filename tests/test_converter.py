@@ -160,6 +160,30 @@ class ConverterTests(unittest.TestCase):
         polities = {match["polity"] for match in self.converter.reverse(-259)["matches"]}
         self.assertTrue({"东周", "秦", "魏", "韩", "赵", "楚", "燕", "齐"}.issubset(polities))
 
+    def test_corrected_ddbc_month_records(self):
+        # Liao Tianzan 1 is 922, beginning on day 22 of month 2; the
+        # source first_jdn was 100 days early and the residual month
+        # was dropped on import.
+        self.assertEqual(self.converter.convert("辽天赞元年")["matches"][0]["western_year"], 922)
+        tianzan = self.converter.convert("辽天赞元年二月二十二日")["matches"][0]
+        self.assertEqual(tianzan["gregorian_date_label"], "公元922年3月28日")
+        # Northern Song Shaosheng 1 begins on day 12 of the 29-day
+        # month 4; day 12 is not the new-moon day.
+        shaosheng = self.converter.convert("北宋绍圣元年四月十二日")["matches"][0]
+        self.assertEqual(shaosheng["gregorian_date_label"], "公元1094年5月5日")
+        self.assertEqual(
+            self.converter.convert("北宋绍圣元年四月二十九日")["matches"][0]["day"], 29)
+        # Jin Tianhui 1 begins on day 16 of month 9; the residual month
+        # was likewise dropped on import.
+        tianhui = self.converter.convert("金天会元年九月十六日")["matches"][0]
+        self.assertEqual(tianhui["western_year"], 1123)
+        # Truncated month ends: Southern Liang Tianzheng 1 month 5 has
+        # 29 days and Liao Taizu 7 month 1 has 30 days.
+        self.assertEqual(
+            self.converter.convert("南梁武陵王天正元年五月二十九日")["matches"][0]["day"], 29)
+        self.assertEqual(
+            self.converter.convert("辽太祖七年正月三十日")["matches"][0]["day"], 30)
+
     def test_database_integrity(self):
         self.assertEqual(len({era.id for era in self.converter.eras}), len(self.converter.eras))
         self.assertEqual({era.record_type for era in self.converter.eras}, {"era", "ruler", "framework"})
