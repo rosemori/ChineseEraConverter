@@ -54,7 +54,7 @@ python3 -m unittest discover -s tests -v
 - [`data/eras.csv`](data/eras.csv)：由 `scripts/import_ddbc.py` 从 DDBC 开放历法数据生成的 923 条记录，覆盖公元前220年至清末
 - [`data/chronology_supplements.csv`](data/chronology_supplements.csv)：人工可维护的商周年代框架、东周至秦的君主纪年，以及民国纪年公式记录
 - [`data/preqin_polities.csv`](data/preqin_polities.csv)：由 `scripts/import_shiji_tables.py` 从《史记·十二诸侯年表》和《六国年表》生成的327条春秋战国诸侯纪年
-- [`data/months.csv`](data/months.csv)：由同一 DDBC 原始数据生成的51993条标准月份记录，保存月名、闰月类型、起止 JDN、有效起日和岁干支
+- [`data/months.csv`](data/months.csv)：由同一 DDBC 原始数据生成的51995条标准月份记录，保存月名、闰月类型、起止 JDN、有效起日和岁干支
 
 三份 CSV 使用同一结构，当前共1298条记录。`record_type` 明确区分 `era`（年号）、`ruler`（君主纪年）和 `framework`（只能确定区间的年代框架）。每条记录还有稳定 ID、朝代、政权、帝王、别名、消歧别名、公元起讫年，以及为未来精确历法预留的字段：
 
@@ -72,7 +72,7 @@ python3 -m unittest discover -s tests -v
 - 中国哲学书电子化计划收录的《史记·十二诸侯年表》和《六国年表》，用于公元前841年至公元前221年的春秋战国诸侯并立纪年
 - OpenCC 字符表用于繁简规范化
 
-导入时排除了两条月末序数超过三十的异常来源记录。尚未核定的先秦精确日期保持空白，不以推测值填充。
+导入时校正了五条起止 JDN 与有效起日、相邻月份不一致的来源月记录（辽天赞、北宋绍圣、金天会、南梁天正、辽太祖纪年），校正表见 `scripts/import_ddbc.py` 的 `MONTH_JDN_CORRECTIONS`；其中两条残月记录原先因月末序数超过三十被排除，现已恢复。尚未核定的先秦精确日期保持空白，不以推测值填充。
 
 CSV 中的 `start_year` / `end_year` 使用无公元0年的历史纪年：公元前140年写作 `-140`，公元1年写作 `1`。
 
