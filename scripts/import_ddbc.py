@@ -24,6 +24,34 @@ MONTH_FIELDS = [
 TABLES = {"t_dynasty_names", "t_emperor", "t_emperor_names", "t_era", "t_era_names", "t_month"}
 MANUAL_T2S = {"乾": "乾", "祐": "佑", "○": "〇", "兩": "两"}
 
+# Corrections to individual DDBC month records whose first/last JDN are
+# inconsistent with start_from and with the neighbouring months (checked
+# against the same month in parallel regimes). Keyed by t_month id;
+# values replace (first_jdn, last_jdn). Without these, two residual
+# months are dropped by the day-ordinal filter below and era start
+# years/JDNs derived from them are wrong.
+MONTH_JDN_CORRECTIONS = {
+    # Liao Tianzan 1, month 2 from day 22: source first_jdn 2057800 is
+    # 100 days early (Shence 7 month 2 day 21 is JDN 2057899, month 3
+    # begins 2057908); it also made the era start year 921 instead of 922.
+    23237: (2057900, 2057907),
+    # Northern Song Shaosheng 1, month 4 from day 12: source spans the
+    # new-moon day to the era-change day; the month has 29 days and the
+    # leap month begins at JDN 2120778.
+    28321: (2120760, 2120777),
+    # Jin Tianhui 1, month 9 from day 16: source first_jdn is the
+    # new-moon day (2131498), not day 16.
+    29472: (2131513, 2131526),
+    # Southern Liang Tianzheng 1, month 5: source last_jdn truncates the
+    # 29-day month by 10 days (parallel regimes end it at 1922863).
+    17811: (1922835, 1922863),
+    # Liao Taizu 7, month 1: source last_jdn truncates the 30-day month
+    # by 10 days (parallel regimes end it at 2054600).
+    52709: (2054571, 2054600),
+}
+# Era ids whose records the corrections above affect, for the notes field.
+CORRECTED_ERA_IDS = {523, 491, 547, 1278, 815}
+
 
 def read_tables(path: Path) -> dict[str, list[tuple]]:
     tables: dict[str, list[tuple]] = defaultdict(list)
@@ -129,6 +157,9 @@ def generate(
     months: dict[int, list[tuple]] = defaultdict(list)
     for month in tables["t_month"]:
         if month[10] == "S":
+            if month[0] in MONTH_JDN_CORRECTIONS:
+                first_jdn, last_jdn = MONTH_JDN_CORRECTIONS[month[0]]
+                month = month[:6] + (first_jdn, last_jdn) + month[8:]
             months[month[5]].append(month)
 
     records = []
@@ -184,7 +215,10 @@ def generate(
                 "calendar_system": "",
                 "source_id": "ddbc_time_2012_02",
                 "certainty": "DDBC-S",
-                "notes": "同一来源记录发生纪年序数重置，已分段" if len(segments) > 1 else "",
+                "notes": "；".join(filter(None, [
+                    "同一来源记录发生纪年序数重置，已分段" if len(segments) > 1 else "",
+                    "源数据月记录 JDN 已校正，见 import_ddbc.py" if era_id in CORRECTED_ERA_IDS else "",
+                ])),
             })
 
     records.sort(key=lambda row: (int(row["start_jdn"]), row["id"]))
